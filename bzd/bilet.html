@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Билет — Топографические знаки</title>
+<style>
+  body{font-family:Georgia,'Times New Roman',serif;background:#eef2f7;margin:0;padding:16px;color:#1e293b}
+  .card{background:#fff;max-width:760px;margin:0 auto;padding:28px 26px;border-radius:14px;box-shadow:0 6px 30px rgba(0,40,80,.12);position:relative}
+  h1{text-align:center;font-size:30px;color:#1e3a5f;margin:0 0 6px;letter-spacing:1px;user-select:none;cursor:pointer}
+  .rule{border:0;border-top:2px solid #1e3a5f;margin:0 0 14px}
+  .sub{text-align:center;font-style:italic;color:#64748b;font-size:14px;margin-bottom:22px}
+  h2{font-size:19px;color:#1e40af;border-left:5px solid #1e40af;padding-left:10px;margin:26px 0 6px}
+  .hint{font-size:14px;color:#475569;margin:0 0 12px}
+  .q{margin:14px 0;line-height:1.55;font-size:16px}
+  .q b{color:#1e3a5f}
+  .ans{color:#047857;font-weight:700;display:none}
+  .cap{color:#047857;font-weight:700;display:none;text-align:center;font-size:15px}
+  .sit{background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:16px 18px;font-size:16px;line-height:1.6}
+  .grid{display:grid;grid-template-columns:repeat(9,1fr);gap:0;max-width:360px;margin:14px auto;border:2px solid #334155}
+  .grid div{aspect-ratio:1/1;border:1px solid #cbd5e1}
+  .fin{display:none;text-align:center;padding:40px 20px}
+  .fin h2{border:0;color:#047857;font-size:26px}
+  .btn{display:block;margin:26px auto 0;background:#1e40af;color:#fff;border:0;border-radius:10px;padding:14px 34px;font-size:16px;cursor:pointer}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin:16px 0;padding:10px;background:#f1f5f9;border-radius:8px;flex-wrap:wrap;gap:8px}
+  .nav select{padding:8px 12px;font-size:16px;border:1px solid #cbd5e1;border-radius:6px}
+  .wm{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-32deg);font-size:90px;font-weight:900;color:rgba(30,64,175,.05);pointer-events:none;white-space:nowrap;z-index:0}
+  body.teacher .ans,body.teacher .cap{display:inline-block}
+  body.teacher .wm{color:rgba(4,120,87,.15)}
+  body.teacher h1::after{content:" · РЕЖИМ ПРЕПОДАВАТЕЛЯ";font-size:13px;color:#047857}
+  figure{margin:10px 0;text-align:center}
+  figure img{width:120px;height:120px;object-fit:contain;background:#fff;border:1px solid #cbd5e1;border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wm" id="wm"></div>
+<div class="card">
+  <h1 id="h">БИЛЕТ</h1>
+  <hr class="rule">
+  <div class="sub">Дисциплина: Безопасность жизнедеятельности<br>Тема: Топографические знаки и контурные карты</div>
+  
+  <div class="nav">
+    <label>Выберите билет:</label>
+    <select id="ticketSelect" onchange="loadTicket(this.value)"></select>
+  </div>
+  
+  <div id="content"></div>
+  <button class="btn" id="finBtn" onclick="finish()">✅ Завершить билет</button>
+  <div class="fin" id="fin">
+    <h2>Билет завершён</h2>
+    <p>Передайте ответ преподавателю.</p>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+// Глобальные переменные для тройного клика
+var clickCount = 0;
+var clickTimer = null;
+
+var currentN = new URLSearchParams(location.search).get('n') || 1;
+var totalTickets = Object.keys(window.TICKETS||{}).length;
+
+var sel = document.getElementById('ticketSelect');
+for(var i=1;i<=totalTickets;i++){
+  var opt=document.createElement('option');
+  opt.value=i; opt.textContent='Билет №'+i;
+  if(i==currentN) opt.selected=true;
+  sel.appendChild(opt);
+}
+
+function loadTicket(n){
+  currentN = n;
+  var t = (window.TICKETS||{})[n];
+  document.getElementById('wm').textContent = 'БИЛЕТ № ' + n;
+  document.getElementById('h').textContent = 'БИЛЕТ № ' + n;
+  var c = document.getElementById('content');
+  if(!t){ c.innerHTML = '<p><b>Билет №'+n+' не найден.</b></p>'; document.getElementById('finBtn').style.display='none'; return; }
+  
+  var h = '<h2>Задание 1. «Узнай знак по описанию»</h2><p class="hint">Прочитайте описание и назовите топографический знак.</p>';
+  t.t1.forEach(function(q,i){ h += '<div class="q"><b>'+(i+1)+'.</b> '+q[0]+' <span class="ans">— '+q[1]+'</span></div>'; });
+  
+  h += '<h2>Задание 2. «Назови знак»</h2><p class="hint">Посмотрите на изображение и назовите знак.</p>';
+  t.t2.forEach(function(s,i){ 
+    h += '<figure><img src="znaki/'+s+'.png" alt="'+s+'" onerror="tryPngJpg(this,\''+s+'\')"><div class="cap">'+(window.ZN[s]||s)+'</div></figure>'; 
+  });
+  
+  h += '<h2>Задание 3. «Топографический диктант»</h2><p class="hint">Прочитайте ситуацию. Начертите фрагмент карты на листе. 1 клетка = 10 м. Север — сверху.</p>';
+  h += '<div class="sit">📍 <b>Ситуация:</b> '+t.t3+'</div>';
+  h += '<div class="grid">'; for(var g=0; g<45; g++){ h+='<div></div>'; } h+='</div>';
+  c.innerHTML = h;
+  document.getElementById('fin').style.display='none';
+  document.getElementById('finBtn').style.display='block';
+  c.style.display='block';
+}
+
+function tryPngJpg(img, name){
+  if(img.src.endsWith('.png')){
+    img.src = 'znaki/'+name+'.jpg';
+  }
+}
+
+// Тройной клик по заголовку — режим преподавателя
+document.getElementById('h').addEventListener('click', function(){
+  clickCount++;
+  clearTimeout(clickTimer);
+  clickTimer = setTimeout(function(){ clickCount = 0; }, 600);
+  if(clickCount >= 3){
+    document.body.classList.toggle('teacher');
+    clickCount = 0;
+  }
+});
+
+function finish(){ 
+  document.getElementById('content').style.display='none'; 
+  document.getElementById('finBtn').style.display='none'; 
+  document.getElementById('fin').style.display='block'; 
+}
+
+loadTicket(currentN);
+</script>
+</body>
+</html>
