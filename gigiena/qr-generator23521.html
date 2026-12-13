@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QR-коды — Гигиена ФКиС</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; background: #fff; padding: 20px; color: #000; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 15px; max-width: 1200px; margin: 0 auto; }
+  .qr-item { border: 1px dashed #ccc; padding: 10px; text-align: center; page-break-inside: avoid; display: flex; flex-direction: column; align-items: center; }
+  .qr-item canvas, .qr-item img { max-width: 100%; height: auto; }
+  .qr-label { margin-top: 8px; font-weight: bold; font-size: 14px; }
+  .qr-theme { font-size: 11px; color: #555; margin-top: 2px; }
+  @media print { body { padding: 0; } .no-print { display: none; } .grid { grid-template-columns: repeat(4, 1fr); gap: 10px; } .qr-item { border: 1px solid #000; padding: 5px; } }
+</style>
+</head>
+<body>
+<div class="no-print" style="text-align:center;margin-bottom:20px">
+  <h1>Генератор QR-кодов — Гигиена ФКиС (1–30)</h1>
+  <button onclick="window.print()" style="padding:15px 30px;font-size:18px;cursor:pointer;background:#2563eb;color:#fff;border:none;border-radius:8px">🖨️ Распечатать QR-коды</button>
+</div>
+<div class="grid" id="qr-container"></div>
+<script>
+  const baseUrl = "https://vaniy200113-ship-it.github.io/gigiena-zachet/gigiena/";
+  const tickets = [
+    ["bilet-a7k2m.html", "Инфекция в секции борьбы"],
+    ["bilet-p9q4z.html", "Проектирование манежа"],
+    ["bilet-m3x8k.html", "Юный пловец: режим"],
+    ["bilet-t5n7w.html", "Вспышка ОРВИ в интернате"],
+    ["bilet-r2d6f.html", "Конфликт: тренер vs родители"],
+    ["bilet-k8v4s.html", "Травма на тренировке"],
+    ["bilet-w6h3j.html", "Сгонка веса"],
+    ["bilet-n4y9c.html", "Ремонт в школе"],
+    ["bilet-z2f5b.html", "Лыжный сбор"],
+    ["bilet-g7u1e.html", "Закаливание перед стартом"],
+    ["bilet-j5o8t.html", "Питание в ДЮСШ"],
+    ["bilet-c3l7m.html", "Инвентарь: списать или оставить"],
+    ["bilet-y9b2r.html", "Тренировка в жару"],
+    ["bilet-q6s1d.html", "Раздевалка: инфекция"],
+    ["bilet-h4r8x.html", "Аллергия на холод"],
+    ["bilet-f1w5p.html", "Тренер и медгруппы"],
+    ["bilet-v8d3n.html", "Школьная гигиена"],
+    ["bilet-s2k6g.html", "Спортивная экипировка"],
+    ["bilet-d7m4a.html", "Режим дня"],
+    ["bilet-x9j6u.html", "Закаливание: ошибки"],
+    ["bilet-b5t3y.html", "Энергетики"],
+    ["bilet-e6p2n.html", "Цветовая маркировка инвентаря"],
+    ["bilet-u1w7h.html", "Хлопок на марафоне"],
+    ["bilet-o3a9r.html", "Выгорание спортсмена"],
+    ["bilet-i8c5v.html", "Вентиляция и CO₂"],
+    ["bilet-l2q7z.html", "Ответственность тренера"],
+    ["bilet-r4t8k.html", "Площадка во дворе"],
+    ["bilet-p6y3m.html", "Медсестра и тренер"],
+    ["bilet-n8k2w.html", "Реконструкция vs снос"],
+    ["bilet-w7f4d.html", "Итоговый кейс"]
+  ];
+  const container = document.getElementById('qr-container');
+  tickets.forEach((t, i) => {
+    const num = i + 1;
+    const div = document.createElement('div'); div.className = 'qr-item';
+    const qrDiv = document.createElement('div'); div.appendChild(qrDiv);
+    const label = document.createElement('div'); label.className = 'qr-label'; label.textContent = 'Билет ' + num; div.appendChild(label);
+    const theme = document.createElement('div'); theme.className = 'qr-theme'; theme.textContent = t[1]; div.appendChild(theme);
+    container.appendChild(div);
+    new QRCode(qrDiv, { text: baseUrl + t[0], width: 150, height: 150, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+  });
+</script>
+</body>
+</html>
