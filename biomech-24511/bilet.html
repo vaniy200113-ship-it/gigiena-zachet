@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Билет — Биомеханика (24511)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #eef2f7;
+    min-height: 100vh;
+    padding: 20px;
+    color: #1e293b;
+    position: relative;
+  }
+  .wm {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-32deg);
+    font-size: 110px;
+    font-weight: 900;
+    color: rgba(30, 58, 95, 0.04);
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 0;
+    letter-spacing: 6px;
+  }
+  .wm-small {
+    position: fixed;
+    top: 15px; right: 15px;
+    font-size: 12px;
+    color: rgba(30, 58, 95, 0.35);
+    text-align: right;
+    line-height: 1.4;
+    background: rgba(255,255,255,0.7);
+    padding: 4px 8px;
+    border-radius: 6px;
+    z-index: 10;
+  }
+  body.teacher .wm { color: rgba(4, 120, 87, 0.1); }
+  body.teacher .wm-small { color: #047857; background: rgba(240,253,244,0.9); }
+  body.teacher h1::after { content: " · РЕЖИМ ПРЕПОДАВАТЕЛЯ"; font-size: 11px; color: #047857; }
+
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  @media (max-width: 860px) {
+    .container { grid-template-columns: 1fr; }
+    .sidebar { order: 3; }
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 28px 26px;
+    box-shadow: 0 6px 30px rgba(0, 40, 80, 0.1);
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    color: #1e3a5f;
+    margin-bottom: 6px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .rule { border: 0; border-top: 2px solid #1e3a5f; margin: 0 0 14px; }
+  .sub {
+    text-align: center;
+    font-style: italic;
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0;
+    padding: 10px;
+    background: #f1f5f9;
+    border-radius: 8px;
+  }
+  .nav select {
+    padding: 8px 12px;
+    font-size: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+  }
+
+  h2 {
+    font-size: 17px;
+    color: #1e40af;
+    border-left: 5px solid #1e40af;
+    padding-left: 10px;
+    margin: 24px 0 10px;
+  }
+  .task {
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 16px 0;
+  }
+  .task b { color: #92400e; }
+  .sense {
+    background: #f0f9ff;
+    border-left: 3px solid #0ea5e9;
+    padding: 8px 12px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: #0c4a6e;
+    font-style: italic;
+    border-radius: 0 8px 8px 0;
+  }
+  .q {
+    margin: 16px 0;
+    line-height: 1.55;
+    font-size: 15.5px;
+  }
+  .q b { color: #1e3a5f; }
+
+  .sidebar {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+  .formulas {
+    background: #f8fafc;
+    border: 2px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .formulas h3 {
+    font-size: 14px;
+    color: #475569;
+    margin-bottom: 10px;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .formulas table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .formulas th, .formulas td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: left;
+  }
+  .formulas th {
+    color: #64748b;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+  .formulas td:nth-child(2) {
+    font-family: 'Courier New', monospace;
+    color: #1e40af;
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .formulas .note {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #cbd5e1;
+    font-size: 11px;
+    color: #64748b;
+    font-style: italic;
+  }
+
+  .ans {
+    display: none;
+    color: #047857;
+    font-size: 14px;
+    background: #f0fdf4;
+    border-left: 3px solid #10b981;
+    padding: 8px 12px;
+    border-radius: 0 8px 8px 0;
+    margin-top: 8px;
+    white-space: pre-line;
+    line-height: 1.5;
+  }
+  body.teacher .ans { display: block; }
+
+  .btn {
+    display: block;
+    margin: 24px auto 0;
+    background: #1e40af;
+    color: #fff;
+    border: 0;
+    border-radius: 10px;
+    padding: 13px 30px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .end {
+    display: none;
+    text-align: center;
+    padding: 30px 10px;
+  }
+  .end h2 { border: 0; color: #047857; font-size: 24px; }
+</style>
+</head>
+<body>
+<div class="wm" id="wm">БИЛЕТ</div>
+<div class="wm-small">Биомеханика<br>Группа 24511 · Зачёт</div>
+
+<div class="container">
+  <div class="card">
+    <h1 id="h">БИЛЕТ</h1>
+    <hr class="rule">
+    <div class="sub">Дисциплина: Биомеханика<br>Группа 24511 (3 курс) · Зачёт</div>
+    <div class="nav"><label>Билет:</label><select id="sel" onchange="load(this.value)"></select></div>
+    <div id="content"></div>
+    <button class="btn" id="finBtn" onclick="finish()">✅ Завершить билет</button>
+    <div class="end" id="end"><h2>Билет завершён</h2><p>Передайте ответ преподавателю.</p></div>
+  </div>
+  <div class="sidebar">
+    <div class="formulas" id="formulas"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script>
+var clickCount=0, clickTimer=null;
+var n=new URLSearchParams(location.search).get('n')||1;
+var total=Object.keys(window.TICKETS||{}).length;
+var sel=document.getElementById('sel');
+for(var i=1;i<=total;i++){var o=document.createElement('option');o.value=i;o.textContent='Билет №'+i;if(i==n)o.selected=true;sel.appendChild(o);}
+function load(n){
+  var t=(window.TICKETS||{})[n];
+  document.getElementById('wm').textContent='БИЛЕТ № '+n;
+  document.getElementById('h').textContent='БИЛЕТ № '+n;
+  var c=document.getElementById('content');
+  var f=document.getElementById('formulas');
+  if(!t){c.innerHTML='<p><b>Билет не найден.</b></p>';f.innerHTML='';return;}
+  var h='<h2>🔢 Практические задачи</h2>';
+  t.tasks.forEach(function(tk,i){
+    h+='<div class="task"><b>Задача '+(i+1)+'.</b> '+tk[0];
+    if(tk[2]) h+='<div class="sense"><b>Смысл:</b> '+tk[2]+'</div>';
+    h+='<div class="ans">✔ '+tk[1]+'</div></div>';
+  });
+  h+='<h2>📚 Теория</h2>';
+  t.q.forEach(function(q,i){h+='<div class="q"><b>Теория.</b> '+q[0]+'<div class="ans">✔ '+q[1]+'</div></div>';});
+  c.innerHTML=h;
+  var fh='<h3>📐 Формулы для решения</h3><table><tr><th>Величина</th><th>Формула</th><th>Ед.</th></tr>';
+  t.formulas.forEach(function(fr){fh+='<tr><td>'+fr[0]+'</td><td>'+fr[1]+'</td><td>'+fr[2]+'</td></tr>';});
+  fh+='</table>';
+  if(t.formulaNote) fh+='<div class="note">'+t.formulaNote+'</div>';
+  f.innerHTML=fh;
+  document.getElementById('end').style.display='none';
+  document.getElementById('finBtn').style.display='block';
+}
+document.getElementById('h').addEventListener('click',function(){clickCount++;clearTimeout(clickTimer);clickTimer=setTimeout(function(){clickCount=0;},600);if(clickCount>=3){document.body.classList.toggle('teacher');clickCount=0;}});
+function finish(){document.getElementById('finBtn').style.display='none';document.getElementById('end').style.display='block';}
+load(n);
+</script>
+</body>
+</html>
