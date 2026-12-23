@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экзаменационный билет — БЖД (24511)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Times New Roman', Georgia, serif; background: #e8e4dc; min-height: 100vh; padding: 20px; color: #1a1a1a; position: relative; }
+  .wm { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-28deg); font-size: 120px; font-weight: 900; color: rgba(30,58,95,0.035); pointer-events: none; white-space: nowrap; z-index: 0; letter-spacing: 8px; }
+  body.teacher .wm { color: rgba(184,134,11,0.08); }
+  body.teacher .wm::after { content: " · ПРЕПОДАВАТЕЛЬ"; font-size: 40px; letter-spacing: 3px; }
+  .card { max-width: 860px; margin: 0 auto; background: #fdfbf7; border: 1px solid #c9b97a; border-radius: 6px; padding: 28px 40px 0; box-shadow: 0 4px 20px rgba(0,0,0,0.08),0 0 0 6px #fdfbf7,0 0 0 7px #c9b97a; position: relative; z-index: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 600px; }
+  .header-top { display: flex; align-items: center; gap: 20px; padding-bottom: 14px; border-bottom: 2px solid #1e3a5f; }
+  .logo-box { flex-shrink: 0; width: 150px; }
+  .logo-box img { max-width: 100%; max-height: 90px; object-fit: contain; display: block; }
+  .logo-box .fb { display: none; width: 84px; height: 84px; border: 2px solid #b8860b; border-radius: 50%; color: #b8860b; font-weight: bold; font-size: 13px; align-items: center; justify-content: center; text-align: center; background: #fffdf5; }
+  .logo-box.broken img { display: none; }
+  .logo-box.broken .fb { display: flex; }
+  .header-text { flex: 1; font-size: 11px; line-height: 1.5; color: #4a4a4a; }
+  .header-text .ministry { font-size: 10px; letter-spacing: 0.4px; }
+  .header-text .university { font-size: 12px; font-weight: bold; color: #1e3a5f; margin: 3px 0; }
+  .header-text .college { font-size: 11px; }
+  .header-main { text-align: center; margin: 18px 0 14px; cursor: pointer; user-select: none; }
+  .header-main .exam-label { font-size: 13px; letter-spacing: 4px; color: #b8860b; text-transform: uppercase; margin-bottom: 4px; }
+  .header-main h1 { font-size: 34px; color: #1e3a5f; font-weight: bold; margin: 4px 0; letter-spacing: 2px; }
+  .header-main .meta { font-size: 13px; color: #4a4a4a; line-height: 1.6; }
+  .header-main .meta b { color: #1e3a5f; }
+  body.teacher h1::after { content: " · РЕЖИМ ПРЕПОДАВАТЕЛЯ"; font-size: 12px; color: #047857; }
+  .divider { border: 0; border-top: 1px solid #c9b97a; margin: 14px 0 18px; }
+  .nav { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 8px 12px; background: #f5f0e1; border: 1px solid #c9b97a; border-radius: 3px; font-size: 13px; }
+  .nav select { padding: 4px 8px; font-size: 13px; border: 1px solid #b8860b; border-radius: 2px; background: #fff; font-family: 'Times New Roman', serif; }
+  h2.sec { font-size: 17px; color: #1e40af; border-left: 5px solid #1e40af; padding-left: 10px; margin: 22px 0 10px; }
+  .question { margin: 16px 0; line-height: 1.65; font-size: 15px; }
+  .question .num { font-weight: bold; color: #1e3a5f; font-size: 16px; }
+  .practice { background: #f9f6e8; border: 1px dashed #b8860b; border-left: 4px solid #b8860b; padding: 14px 18px; margin: 16px 0; font-size: 15px; line-height: 1.65; }
+  .practice .label { font-weight: bold; color: #b8860b; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+  .grid { display: grid; grid-template-columns: repeat(9,1fr); gap: 0; max-width: 280px; margin: 14px auto; border: 1.5px solid #1e3a5f; }
+  .grid div { aspect-ratio: 1/1; border: 0.5px solid #d4c9a8; }
+  .ans { display: none; color: #065f46; font-size: 13.5px; background: #ecfdf5; border-left: 3px solid #10b981; padding: 10px 14px; margin-top: 10px; white-space: pre-line; line-height: 1.55; border-radius: 0 4px 4px 0; }
+  body.teacher .ans { display: block; }
+  .footer { margin-top: auto; padding-top: 12px; font-size: 12px; color: #6a6a6a; line-height: 1.7; }
+  .footer .sig { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; }
+  .wave-bottom { width: 100%; margin-top: 24px; display: block; }
+  .wave-bottom img { width: 100%; display: block; }
+  .wave-bottom.missing { display: none; }
+  @media (max-width: 600px) { .card { padding: 20px 18px 0; } .header-top { flex-direction: column; text-align: center; gap: 10px; } .logo-box { width: 130px; } .header-main h1 { font-size: 26px; } .wm { font-size: 70px; } }
+</style>
+</head>
+<body>
+<div class="wm" id="wm">ЭКЗАМЕН</div>
+<div class="card">
+  <div class="header-top">
+    <div class="logo-box" id="logoBox">
+      <img src="logo.png" alt="ПГУФКСиТ" onerror="document.getElementById('logoBox').classList.add('broken')">
+      <div class="fb">ПГУ<br>ФК<br>СиТ</div>
+    </div>
+    <div class="header-text">
+      <div class="ministry">МИНИСТЕРСТВО СПОРТА РОССИЙСКОЙ ФЕДЕРАЦИИ</div>
+      <div class="university">ФГБОУ ВО «Поволжский государственный университет физической культуры, спорта и туризма»</div>
+      <div class="college">Отделение СПО «Колледж ФГБОУ ВО «Поволжский ГУФКСиТ»»</div>
+    </div>
+  </div>
+  <div class="header-main" id="h">
+    <div class="exam-label">Экзаменационный билет</div>
+    <h1 id="ticketNum">№ 1</h1>
+    <div class="meta"><b>Специальность:</b> 49.02.01 Физическая культура &nbsp;·&nbsp; <b>Курс:</b> 3 &nbsp;·&nbsp; <b>Группа:</b> 24511<br><b>Дисциплина:</b> Безопасность жизнедеятельности</div>
+  </div>
+  <hr class="divider">
+  <div class="nav"><label>Билет:</label><select id="sel" onchange="load(this.value)"></select></div>
+  <div id="content"></div>
+  <div class="footer">
+    <div><b>Преподаватель:</b> Гусев И.А.</div>
+    <div style="margin-top:6px;font-size:11px">Билет рассмотрен и утверждён на заседании педагогического совета № 1 от 28.08.2026</div>
+    <div class="sig"><span>Зам. директора по УР</span><span>_______________ Яковлева Г.Г.</span></div>
+  </div>
+  <div class="wave-bottom" id="waveBox"><img src="wave.png" alt="" onerror="document.getElementById('waveBox').classList.add('missing')"></div>
+</div>
+<script src="data.js"></script>
+<script>
+var clickCount=0,clickTimer=null;
+var n=new URLSearchParams(location.search).get('n')||1;
+var total=Object.keys(window.TICKETS||{}).length;
+var sel=document.getElementById('sel');
+for(var i=1;i<=total;i++){var o=document.createElement('option');o.value=i;o.textContent='Билет №'+i;if(i==n)o.selected=true;sel.appendChild(o);}
+function load(n){
+  var t=(window.TICKETS||{})[n];
+  document.getElementById('wm').textContent='ЭКЗАМЕН №'+n;
+  document.getElementById('ticketNum').textContent='№ '+n;
+  var c=document.getElementById('content');
+  if(!t){c.innerHTML='<p><b>Билет не найден.</b></p>';return;}
+  var h='<h2 class="sec">📚 Теоретические вопросы</h2>';
+  t.q.forEach(function(q,i){h+='<div class="question"><span class="num">'+(i+1)+'. </span><span>'+q[0]+'</span><div class="ans">✔ '+q[1]+'</div></div>';});
+  if(t.p&&t.p[0]){
+    h+='<h2 class="sec">📝 Практическое задание</h2>';
+    h+='<div class="practice"><div class="label">Практика</div>'+t.p[0];
+    if(t.p[1])h+='<div class="ans">✔ '+t.p[1]+'</div>';
+    h+='</div>';
+    if(t.p[2]==='grid'){h+='<div class="grid">';for(var g=0;g<45;g++){h+='<div></div>';}h+='</div>';}
+  }
+  c.innerHTML=h;
+}
+document.getElementById('h').addEventListener('click',function(){clickCount++;clearTimeout(clickTimer);clickTimer=setTimeout(function(){clickCount=0;},600);if(clickCount>=3){document.body.classList.toggle('teacher');clickCount=0;}});
+load(n);
+</script>
+</body>
+</html>
