@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <!-- PWA мета-теги для телефона -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#121212">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Ivan's Tracker v2.0</title>
+    
+    <style>
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #e0e0e0;
+            --muted: #a0a0a0;
+            --accent: #4caf50;
+            --accent-hover: #45a049;
+            --border: #333;
+            --water: #2196f3;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ВЕРХНЯЯ СТРОКА СТАТИСТИКИ */
+        .top-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 12px 8px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-val { font-size: 1.5rem; font-weight: bold; color: var(--accent); line-height: 1.2; }
+        .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; line-height: 1.2; }
+
+        /* ОСНОВНОЙ КОНТЕЙНЕР */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 20px;
+            flex-grow: 1;
+        }
+
+        /* КАЛЕНДАРЬ (СЛЕВА) */
+        .sidebar {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+
+        .cal-header { display: flex; justify-content: space-between; margin-bottom: 15px; align-items: center; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+        .day-name { font-size: 0.8rem; color: var(--muted); padding-bottom: 5px; }
+        
+        .day-cell {
+            aspect-ratio: 1;
+            display: flex; align-items: center; justify-content: center;
+            background: #2c2c2c; border-radius: 6px; cursor: pointer; font-size: 0.9rem;
+            transition: 0.2s;
+            min-height: 36px;
+        }
+        .day-cell:hover { background: #3d3d3d; }
+        .day-cell.active { border: 2px solid var(--accent); box-shadow: 0 0 8px rgba(76,175,80,0.3); }
+        .day-cell.done { background: var(--accent); color: #fff; font-weight: bold; }
+        .day-cell.empty { background: transparent; cursor: default; }
+
+        /* ЦЕНТРАЛЬНЫЙ КОНТЕНТ */
+        .content-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        h2, h3 { margin-top: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; font-size: 1.2rem; }
+        
+        /* ПЛАН ТРЕНИРОВКИ */
+        .workout-list { list-style: none; padding: 0; margin: 0; }
+        .workout-list li {
+            display: flex; justify-content: space-between;
+            padding: 12px 0; border-bottom: 1px solid #333;
+        }
+        .workout-list li:last-child { border: none; }
+        .w-name { font-weight: bold; }
+        .w-dose { color: var(--muted); font-size: 0.9rem; }
+        .energy-badge { 
+            background: #333; padding: 6px 12px; border-radius: 20px; 
+            font-size: 0.85rem; margin-top: 15px; display: inline-block;
+        }
+
+        /* КАЛЬКУЛЯТОР БЖУ */
+        .macro-row {
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+            gap: 10px; align-items: end; margin-bottom: 10px;
+        }
+        .input-group label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+        input, select {
+            width: 100%; background: #2c2c2c; border: 1px solid var(--border);
+            color: var(--text); padding: 10px; border-radius: 6px; box-sizing: border-box;
+            font-size: 1rem;
+        }
+        .btn {
+            background: var(--accent); color: #fff; border: none; padding: 10px 16px;
+            border-radius: 6px; cursor: pointer; font-weight: bold; height: 40px;
+            font-size: 0.95rem;
+            touch-action: manipulation;
+        }
+        .btn:hover { background: var(--accent-hover); }
+        .btn-small { padding: 6px 12px; font-size: 0.8rem; height: 32px; }
+        
+        .totals-display {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            background: #2c2c2c; padding: 15px; border-radius: 8px; margin-top: 15px;
+            text-align: center;
+        }
+        .t-val { font-size: 1.3rem; font-weight: bold; }
+        .t-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+        /* ВОДА */
+        .water-tracker { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .glass {
+            width: 34px; height: 44px; border: 2px solid var(--water);
+            border-radius: 0 0 6px 6px; cursor: pointer; opacity: 0.3;
+            transition: 0.2s; position: relative;
+            touch-action: manipulation;
+        }
+        .glass.filled { opacity: 1; background: rgba(33, 150, 243, 0.3); }
+        .water-info { margin-left: auto; font-size: 0.9rem; color: var(--water); }
+
+        /* БАЛАНС КАЛОРИЙ */
+        .balance-bar {
+            margin-top: 15px; padding: 12px; border-radius: 8px; text-align: center; font-weight: bold; font-size: 0.95rem;
+        }
+        .bal-deficit { background: rgba(76, 175, 80, 0.2); color: #81c784; border: 1px solid #4caf50; }
+        .bal-surplus { background: rgba(244, 67, 54, 0.2); color: #e57373; border: 1px solid #f44336; }
+
+        /* МЫСЛИ */
+        textarea {
+            width: 100%; height: 120px; background: #2c2c2c; border: 1px solid var(--border);
+            color: var(--text); padding: 15px; border-radius: 8px; resize: vertical;
+            font-family: inherit; box-sizing: border-box; font-size: 1rem;
+        }
+
+        /* СТАТУС СИНХРОНИЗАЦИИ */
+        .sync-status {
+            position: fixed; bottom: 20px; right: 20px;
+            background: var(--card); border: 1px solid var(--border);
+            padding: 8px 14px; border-radius: 20px; font-size: 0.8rem;
+            color: var(--muted); z-index: 100;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #666; }
+        .sync-dot.online { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+        .sync-dot.error { background: #f44336; }
+
+        /* АДАПТИВ ДЛЯ МОБИЛЬНЫХ */
+        @media (max-width: 900px) {
+            body { padding: 12px; }
+            .main-layout { grid-template-columns: 1fr; gap: 15px; }
+            .sidebar { position: static; }
+            .top-stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .stat-val { font-size: 1.3rem; }
+            .macro-row { grid-template-columns: 1fr 1fr; }
+            .macro-row .input-group:first-child { grid-column: 1 / -1; }
+            .macro-row button { grid-column: 1 / -1; height: 44px; }
+            .totals-display { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .glass { width: 28px; height: 38px; }
+            .sync-status { bottom: 12px; right: 12px; font-size: 0.75rem; }
+        }
+
+        @media (max-width: 400px) {
+            .top-stats { grid-template-columns: repeat(2, 1fr); }
+            .stat-card { padding: 10px 6px; }
+            .stat-val { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ВЕРХНЯЯ СТАТИСТИКА -->
+    <div class="top-stats">
+        <div class="stat-card">
+            <div class="stat-val" id="totalWorkouts">0</div>
+            <div class="stat-label">Тренировок всего</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="currentStreak">0</div>
+            <div class="stat-label">Дней подряд</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="daysToWedding">--</div>
+            <div class="stat-label">Дней до свадьбы</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-val" id="todayWater">0</div>
+            <div class="stat-label">Воды (мл)</div>
+        </div>
+    </div>
+
+    <div class="main-layout">
+        <!-- ЛЕВАЯ КОЛОНКА: КАЛЕНДАРЬ -->
+        <div class="sidebar">
+            <div class="cal-header">
+                <button class="btn btn-small" id="prevMonth">&lt;</button>
+                <h3 id="monthYear" style="margin:0; border:none; font-size:1rem;"></h3>
+                <button class="btn btn-small" id="nextMonth">&gt;</button>
+            </div>
+            <div class="cal-grid" id="calendarGrid">
+                <div class="day-name">Пн</div><div class="day-name">Вт</div><div class="day-name">Ср</div>
+                <div class="day-name">Чт</div><div class="day-name">Пт</div><div class="day-name">Сб</div><div class="day-name">Вс</div>
+            </div>
+            <div style="margin-top:15px; font-size:0.75rem; color:var(--muted); text-align:center;">
+                Кликни на дату для выбора
+            </div>
+        </div>
+
+        <!-- ЦЕНТР: КОНТЕНТ -->
+        <div class="content-area">
+            
+            <!-- ПЛАН НА СЕГОДНЯ -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                    <h2>📅 План (<span id="selectedDateStr"></span>)</h2>
+                    <button class="btn" onclick="markDone()">✅ Выполнено</button>
+                </div>
+                <div id="workoutContent"></div>
+                <div class="energy-badge" id="energyEstimate">⚡ Расход: ~0 ккал</div>
+            </div>
+
+            <!-- КАЛЬКУЛЯТОР БЖУ -->
+            <div class="card">
+                <h3>🍽️ Калькулятор БЖУ</h3>
+                <div class="macro-row">
+                    <div class="input-group">
+                        <label>Продукт</label>
+                        <select id="foodSelect"></select>
+                    </div>
+                    <div class="input-group">
+                        <label>Грамм</label>
+                        <input type="number" id="foodGrams" value="100" inputmode="numeric">
+                    </div>
+                    <div class="input-group"><label>Ккал</label><input type="number" id="resKcal" readonly></div>
+                    <div class="input-group"><label>Б</label><input type="number" id="resP" readonly></div>
+                    <div class="input-group"><label>Ж</label><input type="number" id="resF" readonly></div>
+                    <button class="btn" onclick="addFood()">+</button>
+                </div>
+                
+                <div style="margin-bottom:15px; padding:10px; background:#252525; border-radius:8px;">
+                    <details>
+                        <summary style="cursor:pointer; font-size:0.85rem; color:var(--muted); padding:5px 0;">+ Добавить свой продукт в базу</summary>
+                        <div class="macro-row" style="margin-top:10px;">
+                            <input type="text" id="newFoodName" placeholder="Название">
+                            <input type="number" id="newFoodKcal" placeholder="Ккал/100г" inputmode="numeric">
+                            <input type="number" id="newFoodP" placeholder="Б" inputmode="numeric">
+                            <input type="number" id="newFoodF" placeholder="Ж" inputmode="numeric">
+                            <input type="number" id="newFoodC" placeholder="У" inputmode="numeric">
+                            <button class="btn btn-small" onclick="addCustomFood()">Сохранить</button>
+                        </div>
+                    </details>
+                </div>
+
+                <div class="totals-display">
+                    <div><div class="t-val" id="sumKcal">0</div><div class="t-label">Ккал</div></div>
+                    <div><div class="t-val" id="sumP">0</div><div class="t-label">Белки</div></div>
+                    <div><div class="t-val" id="sumF">0</div><div class="t-label">Жиры</div></div>
+                    <div><div class="t-val" id="sumC">0</div><div class="t-label">Углеводы</div></div>
+                </div>
+
+                <div id="balanceDisplay" class="balance-bar bal-deficit">
+                    Баланс: 0 ккал (Дефицит)
+                </div>
+            </div>
+
+            <!-- ВОДА -->
+            <div class="card">
+                <h3>💧 Водный баланс</h3>
+                <div class="water-tracker" id="waterTracker"></div>
+                <div style="margin-top:10px; text-align:right; font-size:0.8rem; color:var(--muted);">
+                    Цель: 2500 мл (10 стаканов)
+                </div>
+            </div>
+
+            <!-- МЫСЛИ -->
+            <div class="card">
+                <h3>🧠 Мысли / Заметки</h3>
+                <textarea id="thoughtsInput" placeholder="Ощущения, идеи, состояние..."></textarea>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ИНДИКАТОР СИНХРОНИЗАЦИИ -->
+    <div class="sync-status" id="syncStatus">
+        <div class="sync-dot" id="syncDot"></div>
+        <span id="syncText">Офлайн</span>
+    </div>
+
+<!-- FIREBASE SDK & LOGIC -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    // ==========================================
+    // ТВОИ КЛЮЧИ FIREBASE
+    // ==========================================
+    const firebaseConfig = {
+        apiKey: "AIzaSyBbSg6YELZL3TANv99cDNNoS_lubzIBj4o",
+        authDomain: "ivan-tracker-69413.firebaseapp.com",
+        projectId: "ivan-tracker-69413",
+        storageBucket: "ivan-tracker-69413.firebasestorage.app",
+        messagingSenderId: "151853748332",
+        appId: "1:151853748332:web:16d4753d0df677ac024849",
+        measurementId: "G-CCZ1DLTG76"
+    };
+    // ==========================================
+
+    let db = null;
+    const userId = 'ivan_main'; // ID пользователя в базе
+
+    // Инициализация Firebase
+    try {
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        updateSyncStatus('connecting');
+        
+        // Слушаем изменения в реальном времени
+        onSnapshot(doc(db, "users", userId), (snap) => {
+            if (snap.exists()) {
+                const data = snap.data();
+                // Обновляем локальные данные из облака
+                if (data.completedDates) window.appData.completedDates = data.completedDates;
+                if (data.thoughtsData) window.appData.thoughtsData = data.thoughtsData;
+                if (data.waterData) window.appData.waterData = data.waterData;
+                if (data.foodLog) window.appData.foodLog = data.foodLog;
+                if (data.foodDB) window.appData.foodDB = data.foodDB;
+                
+                updateSyncStatus('online');
+                refreshUI();
+            } else {
+                // Первый запуск — создаем документ
+                initCloudData();
+            }
+        }, (error) => {
+            console.error("Firebase error:", error);
+            updateSyncStatus('error');
+        });
+    } catch(e) {
+        console.log("Firebase не настроен, работа в офлайн-режиме");
+        updateSyncStatus('offline');
+    }
+
+    function updateSyncStatus(status) {
+        const dot = document.getElementById('syncDot');
+        const text = document.getElementById('syncText');
+        dot.className = 'sync-dot';
+        if (status === 'online') { dot.classList.add('online'); text.innerText = 'Онлайн'; }
+        else if (status === 'error') { dot.classList.add('error'); text.innerText = 'Ошибка'; }
+        else if (status === 'connecting') { text.innerText = 'Подключение...'; }
+        else { text.innerText = 'Офлайн'; }
+    }
+
+    async function saveToCloud() {
+        if (!db) return;
+        try {
+            await setDoc(doc(db, "users", userId), {
+                completedDates: window.appData.completedDates,
+                thoughtsData: window.appData.thoughtsData,
+                waterData: window.appData.waterData,
+                foodLog: window.appData.foodLog,
+                foodDB: window.appData.foodDB,
+                updatedAt: new Date()
+            }, { merge: true });
+            updateSyncStatus('online');
+        } catch(e) {
+            updateSyncStatus('error');
+        }
+    }
+
+    async function initCloudData() {
+        if (!db) return;
+        await setDoc(doc(db, "users", userId), {
+            completedDates: {},
+            thoughtsData: {},
+            waterData: {},
+            foodLog: {},
+            foodDB: window.appData.foodDB,
+            createdAt: new Date()
+        });
+    }
+
+    // Экспорт функций для глобального доступа
+    window.saveToCloud = saveToCloud;
+</script>
+
+<script>
+    // --- ДАННЫЕ И НАСТРОЙКИ ---
+    const WEDDING_DATE = new Date('2027-07-09');
+    
+    // Глобальное хранилище состояния (синхронизируется с Firebase)
+    window.appData = {
+        foodDB: JSON.parse(localStorage.getItem('ivan_food_db')) || [
+            {name: "Лосятина", kcal: 111, p: 23, f: 2, c: 0},
+            {name: "Куриная грудка", kcal: 110, p: 23, f: 1.5, c: 0},
+            {name: "Творог 2%", kcal: 100, p: 18, f: 2, c: 3},
+            {name: "Творог 5%", kcal: 120, p: 17, f: 5, c: 2},
+            {name: "Яйцо (1 шт ~55г)", kcal: 85, p: 6.5, f: 6, c: 0.5},
+            {name: "Гречка (сухая)", kcal: 310, p: 12.6, f: 3.3, c: 62},
+            {name: "Рис (сухой)", kcal: 340, p: 7, f: 1, c: 74},
+            {name: "Макароны (сухие)", kcal: 350, p: 13, f: 1.5, c: 70},
+            {name: "Банан", kcal: 90, p: 1.5, f: 0.5, c: 21},
+            {name: "Мидии", kcal: 70, p: 12, f: 2, c: 3},
+            {name: "Овсянка", kcal: 350, p: 12, f: 6, c: 60},
+            {name: "Хлеб черный", kcal: 200, p: 6, f: 1.5, c: 40}
+        ],
+        completedDates: JSON.parse(localStorage.getItem('ivan_completed_dates')) || {},
+        thoughtsData: JSON.parse(localStorage.getItem('ivan_thoughts')) || {},
+        waterData: JSON.parse(localStorage.getItem('ivan_water')) || {},
+        foodLog: JSON.parse(localStorage.getItem('ivan_food_log')) || {}
+    };
+
+    const PLANS = {
+        'fullbody1': { title: "Силовая Фуллбади №1", kcal: 350, items: [
+            {n:"Приседания со штангой", d:"3x10-12"}, {n:"Тяга к поясу", d:"3x12-15"},
+            {n:"Ягодичный мостик", d:"3x15"}, {n:"Отжимания с колен", d:"3xMax"},
+            {n:"Ротации с резинкой", d:"3x15/рука"}
+        ]},
+        'fullbody2': { title: "Силовая Фуллбади №2", kcal: 350, items: [
+            {n:"Румынская тяга", d:"3x12"}, {n:"Выпады назад", d:"3x10/нога"},
+            {n:"Face Pulls", d:"3x15"}, {n:"Планка", d:"3x45сек"}, {n:"Мертвый жук", d:"3x8"}
+        ]},
+        'cardio_z2': { title: "Кардио Z2 (Вело)", kcal: 450, items: [
+            {n:"Езда в зоне 2", d:"40-60 мин"}, {n:"Каденс", d:"80-90 rpm"}
+        ]},
+        'fysm': { title: "FYSM Мобильность", kcal: 150, items: [
+            {n:"Грудной отдел", d:"15 мин"}, {n:"Таз", d:"15 мин"}, {n:"Дыхание", d:"10 мин"}
+        ]},
+        'rest': { title: "Отдых / МФР", kcal: 50, items: [{n:"Прогулка / Ролл", d:"По самочувствию"}] }
+    };
+
+    let currentDate = new Date();
+    let selectedDate = new Date();
+
+    // --- ФУНКЦИИ ---
+
+    function getPlanKey(date) {
+        const d = date.getDay();
+        if (d===1) return 'fullbody1';
+        if (d===4) return 'fullbody2';
+        if (d===2 || d===5) return 'cardio_z2';
+        if (d===3 || d===6) return 'fysm';
+        return 'rest';
+    }
+
+    function formatDate(d) {
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function renderCalendar() {
+        const y = currentDate.getFullYear(), m = currentDate.getMonth();
+        document.getElementById('monthYear').innerText = new Date(y,m).toLocaleString('ru',{month:'long', year:'numeric'});
+        const grid = document.getElementById('calendarGrid');
+        while(grid.children.length > 7) grid.removeChild(grid.lastChild);
+
+        const firstDay = new Date(y,m,1).getDay();
+        const daysInMonth = new Date(y,m+1,0).getDate();
+        let offset = firstDay === 0 ? 6 : firstDay - 1;
+
+        for(let i=0; i<offset; i++) { let e=document.createElement('div'); e.className='day-cell empty'; grid.appendChild(e); }
+
+        const todayStr = formatDate(new Date());
+        const selStr = formatDate(selectedDate);
+
+        for(let d=1; d<=daysInMonth; d++) {
+            let cell = document.createElement('div');
+            cell.className = 'day-cell';
+            cell.innerText = d;
+            let cellDate = new Date(y,m,d);
+            let key = formatDate(cellDate);
+            
+            if (key === todayStr) cell.style.border = "1px solid #fff";
+            if (key === selStr) cell.classList.add('active');
+            if (window.appData.completedDates[key]) cell.classList.add('done');
+
+            cell.onclick = () => { selectedDate = cellDate; loadDay(); renderCalendar(); };
+            grid.appendChild(cell);
+        }
+    }
+
+    function loadDay() {
+        const key = formatDate(selectedDate);
+        document.getElementById('selectedDateStr').innerText = selectedDate.toLocaleDateString('ru-RU', {day:'numeric', month:'long'});
+        
+        const planKey = getPlanKey(selectedDate);
+        const plan = PLANS[planKey];
+        let html = `<ul class="workout-list">`;
+        plan.items.forEach(i => html += `<li><span class="w-name">${i.n}</span><span class="w-dose">${i.d}</span></li>`);
+        html += `</ul>`;
+        document.getElementById('workoutContent').innerHTML = html;
+        document.getElementById('energyEstimate').innerText = `⚡ Примерный расход: ~${plan.kcal} ккал`;
+
+        document.getElementById('thoughtsInput').value = window.appData.thoughtsData[key] || '';
+        renderWater(key);
+        renderFoodLog(key);
+        updateStats();
+    }
+
+    function refreshUI() {
+        renderCalendar();
+        loadDay();
+        initFoodSelect();
+    }
+
+    function renderWater(key) {
+        const count = window.appData.waterData[key] || 0;
+        document.getElementById('todayWater').innerText = (count * 250);
+        const container = document.getElementById('waterTracker');
+        container.innerHTML = '';
+        for(let i=1; i<=10; i++) {
+            let g = document.createElement('div');
+            g.className = 'glass' + (i <= count ? ' filled' : '');
+            g.onclick = () => { 
+                window.appData.waterData[key] = i === count ? i-1 : i; 
+                persistLocal('ivan_water', window.appData.waterData);
+                if(window.saveToCloud) window.saveToCloud();
+                renderWater(key); 
+            };
+            container.appendChild(g);
+        }
+    }
+
+    function initFoodSelect() {
+        const sel = document.getElementById('foodSelect');
+        sel.innerHTML = '';
+        window.appData.foodDB.forEach((f, idx) => {
+            let opt = document.createElement('option');
+            opt.value = idx; opt.innerText = f.name; sel.appendChild(opt);
+        });
+        calcPreview();
+    }
+
+    function calcPreview() {
+        const idx = document.getElementById('foodSelect').value;
+        const g = parseFloat(document.getElementById('foodGrams').value) || 0;
+        const f = window.appData.foodDB[idx];
+        if(!f) return;
+        const k = g/100;
+        document.getElementById('resKcal').value = Math.round(f.kcal*k);
+        document.getElementById('resP').value = (f.p*k).toFixed(1);
+        document.getElementById('resF').value = (f.f*k).toFixed(1);
+    }
+
+    document.getElementById('foodSelect').onchange = calcPreview;
+    document.getElementById('foodGrams').oninput = calcPreview;
+
+    function addFood() {
+        const key = formatDate(selectedDate);
+        const idx = document.getElementById('foodSelect').value;
+        const g = parseFloat(document.getElementById('foodGrams').value);
+        if(!g) return;
+        
+        const f = window.appData.foodDB[idx];
+        const k = g/100;
+        const item = {
+            name: f.name, grams: g, 
+            kcal: Math.round(f.kcal*k), 
+            p: parseFloat((f.p*k).toFixed(1)),
+            f: parseFloat((f.f*k).toFixed(1)),
+            c: parseFloat((f.c*k).toFixed(1))
+        };
+
+        if(!window.appData.foodLog[key]) window.appData.foodLog[key] = [];
+        window.appData.foodLog[key].push(item);
+        persistLocal('ivan_food_log', window.appData.foodLog);
+        if(window.saveToCloud) window.saveToCloud();
+        renderFoodLog(key);
+    }
+
+    function addCustomFood() {
+        const name = document.getElementById('newFoodName').value.trim();
+        const kcal = parseFloat(document.getElementById('newFoodKcal').value);
+        const p = parseFloat(document.getElementById('newFoodP').value) || 0;
+        const f = parseFloat(document.getElementById('newFoodF').value) || 0;
+        const c = parseFloat(document.getElementById('newFoodC').value) || 0;
+        
+        if(name && kcal) {
+            window.appData.foodDB.push({name, kcal, p, f, c});
+            persistLocal('ivan_food_db', window.appData.foodDB);
+            if(window.saveToCloud) window.saveToCloud();
+            initFoodSelect();
+            // Очистка полей
+            document.getElementById('newFoodName').value = '';
+            document.getElementById('newFoodKcal').value = '';
+            document.getElementById('newFoodP').value = '';
+            document.getElementById('newFoodF').value = '';
+            document.getElementById('newFoodC').value = '';
+        }
+    }
+
+    function renderFoodLog(key) {
+        const log = window.appData.foodLog[key] || [];
+        let sum = {k:0, p:0, f:0, c:0};
+        log.forEach(i => { sum.k+=i.kcal; sum.p+=i.p; sum.f+=i.f; sum.c+=i.c; });
+        
+        document.getElementById('sumKcal').innerText = Math.round(sum.k);
+        document.getElementById('sumP').innerText = sum.p.toFixed(1);
+        document.getElementById('sumF').innerText = sum.f.toFixed(1);
+        document.getElementById('sumC').innerText = sum.c.toFixed(1);
+
+        const planKey = getPlanKey(selectedDate);
+        const spent = PLANS[planKey].kcal;
+        const diff = Math.round(sum.k - spent);
+        const balDiv = document.getElementById('balanceDisplay');
+        
+        if(diff <= 0) {
+            balDiv.className = 'balance-bar bal-deficit';
+            balDiv.innerText = `Баланс: ${diff} ккал (Дефицит ✅)`;
+        } else {
+            balDiv.className = 'balance-bar bal-surplus';
+            balDiv.innerText = `Баланс: +${diff} ккал (Профицит ⚠️)`;
+        }
+    }
+
+    function markDone() {
+        const key = formatDate(selectedDate);
+        window.appData.completedDates[key] = true;
+        persistLocal('ivan_completed_dates', window.appData.completedDates);
+        if(window.saveToCloud) window.saveToCloud();
+        renderCalendar();
+        updateStats();
+    }
+
+    function saveThoughts() {
+        const key = formatDate(selectedDate);
+        window.appData.thoughtsData[key] = document.getElementById('thoughtsInput').value;
+        persistLocal('ivan_thoughts', window.appData.thoughtsData);
+        if(window.saveToCloud) window.saveToCloud();
+    }
+
+    function persistLocal(key, data) {
+        localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    function updateStats() {
+        const total = Object.keys(window.appData.completedDates).length;
+        document.getElementById('totalWorkouts').innerText = total;
+        
+        const now = new Date();
+        const diff = Math.ceil((WEDDING_DATE - now)/(1000*60*60*24));
+        document.getElementById('daysToWedding').innerText = diff > 0 ? diff : 0;
+
+        let streak = 0;
+        let d = new Date();
+        while(true) {
+            if(window.appData.completedDates[formatDate(d)]) { streak++; d.setDate(d.getDate()-1); }
+            else break;
+        }
+        document.getElementById('currentStreak').innerText = streak;
+    }
+
+    // INIT
+    document.getElementById('prevMonth').onclick = () => { currentDate.setMonth(currentDate.getMonth()-1); renderCalendar(); };
+    document.getElementById('nextMonth').onclick = () => { currentDate.setMonth(currentDate.getMonth()+1); renderCalendar(); };
+    document.getElementById('thoughtsInput').oninput = saveThoughts;
+
+    initFoodSelect();
+    renderCalendar();
+    loadDay();
+
+</script>
+</body>
+</html>
